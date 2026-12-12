@@ -1,5 +1,15 @@
 [
   {
+    "id": "app-1797118863591-e8f1q",
+    "name": "DialUpCat.exe",
+    "zipName": "DialUpCat-windows.zip",
+    "description": "Downloads the image of a bald cat. (56kbps)",
+    "sizeMB": 1.87,
+    "addedDate": "2026-12-12",
+    "downloadUrl": "/downloads/DialUpCat-windows.zip",
+    "hasFile": true
+  },
+  {
     "id": "app-1797118835133-640k3",
     "name": "BaldCat.exe",
     "zipName": "BaldCat-windows.zip",
