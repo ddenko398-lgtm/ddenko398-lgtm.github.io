@@ -1,5 +1,15 @@
 [
   {
+    "id": "app-1797118943245-q6gmn",
+    "name": "CatZip.exe",
+    "zipName": "CatZip-windows.zip",
+    "description": "Copies a file and compresses it into a picture of bald cat.",
+    "sizeMB": 2,
+    "addedDate": "2026-12-12",
+    "downloadUrl": "/downloads/CatZip-windows.zip",
+    "hasFile": true
+  },
+  {
     "id": "app-1797118863591-e8f1q",
     "name": "DialUpCat.exe",
     "zipName": "DialUpCat-windows.zip",
