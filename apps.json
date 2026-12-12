@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "id": "app-1797118835133-640k3",
+    "name": "BaldCat.exe",
+    "zipName": "BaldCat-windows.zip",
+    "description": "Turns any image into bald cat.",
+    "sizeMB": 1.88,
+    "addedDate": "2026-12-12",
+    "downloadUrl": "/downloads/BaldCat-windows.zip",
+    "hasFile": true
+  }
+]
