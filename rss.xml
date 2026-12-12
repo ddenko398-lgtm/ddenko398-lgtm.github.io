@@ -5,6 +5,12 @@
     <link>https://ddenko398-lgtm.github.io/</link>
     <description>Bald Cat software archive. Windows apps and downloads.</description>
     <language>en-us</language>
-
+    <item>
+      <title>BaldCat.exe (BaldCat-windows.zip)</title>
+      <link>https://ddenko398-lgtm.github.io/downloads/BaldCat-windows.zip</link>
+      <guid isPermaLink="false">app-1797118835133-640k3</guid>
+      <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Turns any image into bald cat. (1.88 MB)</description>
+    </item>
   </channel>
 </rss>
