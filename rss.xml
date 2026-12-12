@@ -6,6 +6,13 @@
     <description>Bald Cat software archive. Windows apps and downloads.</description>
     <language>en-us</language>
     <item>
+      <title>CatZip.exe (CatZip-windows.zip)</title>
+      <link>https://ddenko398-lgtm.github.io/downloads/CatZip-windows.zip</link>
+      <guid isPermaLink="false">app-1797118943245-q6gmn</guid>
+      <pubDate>Sat, 12 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Copies a file and compresses it into a picture of bald cat. (2.00 MB)</description>
+    </item>
+    <item>
       <title>DialUpCat.exe (DialUpCat-windows.zip)</title>
       <link>https://ddenko398-lgtm.github.io/downloads/DialUpCat-windows.zip</link>
       <guid isPermaLink="false">app-1797118863591-e8f1q</guid>
