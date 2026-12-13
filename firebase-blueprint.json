@@ -1,0 +1,84 @@
+{
+  "entities": {
+    "Comment": {
+      "title": "Comment",
+      "description": "A public guestbook comment posted on the Bald Cat Repository.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Display name of the commenter.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "comment": {
+          "type": "string",
+          "description": "Comment message body.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "date": {
+          "type": "string",
+          "description": "Formatted YYYY-MM-DD date string.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the comment was created."
+        }
+      },
+      "required": ["name", "comment", "date", "createdAt"]
+    },
+    "SiteStats": {
+      "title": "SiteStats",
+      "description": "Aggregate visitor hit counter for the repository.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "description": "Total visitor count."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest visit."
+        }
+      },
+      "required": ["count", "updatedAt"]
+    },
+    "AppDownloadStats": {
+      "title": "AppDownloadStats",
+      "description": "Aggregate download counter for a single repository app.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "description": "Total download count."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest download."
+        }
+      },
+      "required": ["count", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Public repository guestbook comments."
+    },
+    "/stats/{statId}": {
+      "schema": { "$ref": "#/entities/SiteStats" },
+      "description": "Public repository hit counter document (/stats/visitors)."
+    },
+    "/appDownloads/{appId}": {
+      "schema": { "$ref": "#/entities/AppDownloadStats" },
+      "description": "Public per-app download counters."
+    }
+  }
+}

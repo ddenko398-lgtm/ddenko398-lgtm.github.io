@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #e4e4e4;
+    color: #111111;
+    font-family: Tahoma, Verdana, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: none;
+    margin: 0;
+  }
+}
+
+.font-retro-mono {
+  font-family: "Courier New", "Lucida Console", Monaco, monospace;
+}
+
+.font-retro-ui {
+  font-family: Tahoma, Verdana, "MS Sans Serif", Arial, sans-serif;
+}
+
+/* Classic 2007 Windows beveled button */
+.win-btn {
+  background-color: #dcdcdc;
+  background-image: linear-gradient(to bottom, #ececec 0%, #d4d0c8 100%);
+  color: #111111;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #555555;
+  border-bottom: 2px solid #555555;
+  outline: 1px solid #8c8c8c;
+  padding: 4px 12px;
+  font-family: Tahoma, Verdana, Arial, sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.win-btn:hover:not(:disabled) {
+  background-image: linear-gradient(to bottom, #f4f4f4 0%, #dcd8d0 100%);
+}
+
+.win-btn:active:not(:disabled),
+.win-btn-active {
+  background-color: #cfcbc4;
+  background-image: linear-gradient(to bottom, #c8c4bc 0%, #dcd8d0 100%);
+  border-top: 2px solid #555555;
+  border-left: 2px solid #555555;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  padding: 5px 11px 3px 13px;
+}
+
+.win-btn:disabled {
+  color: #7a7a7a;
+  cursor: not-allowed;
+}
+
+/* Classic 2007 sunken input / box */
+.win-sunken {
+  background-color: #ffffff;
+  border-top: 2px solid #6b6b6b;
+  border-left: 2px solid #6b6b6b;
+  border-right: 2px solid #e6e6e6;
+  border-bottom: 2px solid #e6e6e6;
+  outline: 1px solid #999999;
+}
+
+.win-window {
+  background-color: #d4d0c8;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.28);
+}
+
+.win-titlebar {
+  background: linear-gradient(90deg, #0a246a 0%, #a6caf0 100%);
+  color: #ffffff;
+  font-family: Tahoma, Verdana, Arial, sans-serif;
+  font-weight: bold;
+  font-size: 12px;
+  padding: 4px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+
+.win-groupbox {
+  border: 1px solid #999999;
+  box-shadow: inset 1px 1px 0 #ffffff;
+  padding: 10px 12px;
+}

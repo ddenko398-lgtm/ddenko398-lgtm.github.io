@@ -1,0 +1,90 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == 'undergroundmethods1@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isReservedOwnerName(name) {
+      return name.trim().lower() == 'denn'
+        || name.replace('[^a-zA-Z0-9]', '').lower() == 'denn';
+    }
+
+    function isValidComment(data) {
+      return data.keys().hasAll(['name', 'comment', 'date', 'createdAt'])
+        && data.keys().hasOnly(['name', 'comment', 'date', 'createdAt'])
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 40
+        && data.comment is string
+        && data.comment.size() >= 1
+        && data.comment.size() <= 500
+        && data.date is string
+        && data.date.size() == 10
+        && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.createdAt == request.time
+        && (isOwner() || !isReservedOwnerName(data.name));
+    }
+
+    function isValidStats(data) {
+      return data.keys().hasAll(['count', 'updatedAt'])
+        && data.keys().hasOnly(['count', 'updatedAt'])
+        && data.count is int
+        && data.count >= 1
+        && data.updatedAt == request.time;
+    }
+
+    match /comments/{commentId} {
+      allow get: if isValidId(commentId);
+      allow list: if request.query.limit != null && request.query.limit <= 50;
+      allow create: if isValidId(commentId) && isValidComment(incoming());
+      allow update: if false;
+      allow delete: if isValidId(commentId) && isOwner();
+    }
+
+    match /stats/{statId} {
+      allow get: if statId == 'visitors';
+      allow list: if false;
+      allow create: if statId == 'visitors'
+        && isValidStats(incoming())
+        && incoming().count == 1;
+      allow update: if statId == 'visitors'
+        && isValidStats(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt'])
+        && incoming().count == existing().count + 1;
+      allow delete: if false;
+    }
+
+    match /appDownloads/{appId} {
+      allow get: if isValidId(appId);
+      allow list: if request.query.limit != null && request.query.limit <= 50;
+      allow create: if isValidId(appId)
+        && isValidStats(incoming())
+        && incoming().count == 1;
+      allow update: if isValidId(appId)
+        && isValidStats(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt'])
+        && incoming().count == existing().count + 1;
+      allow delete: if isValidId(appId) && isOwner();
+    }
+  }
+}
