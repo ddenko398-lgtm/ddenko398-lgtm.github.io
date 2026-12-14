@@ -139,8 +139,9 @@ async function getGitHubFile(
   token: string,
   path: string
 ): Promise<GitHubFileResponse | null> {
+  const bust = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   const res = await fetch(
-    `https://api.github.com/repos/${repo}/contents/${encodeContentsPath(path)}?ref=${encodeURIComponent(branch)}`,
+    `https://api.github.com/repos/${repo}/contents/${encodeContentsPath(path)}?ref=${encodeURIComponent(branch)}&_ts=${bust}`,
     {
       cache: 'no-store',
       headers: {
@@ -200,7 +201,7 @@ async function putGitHubFileWithRetry(
   initialSha?: string
 ): Promise<void> {
   let sha = initialSha;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 4; attempt++) {
     const res = await putGitHubFile(
       repo,
       branch,
@@ -212,7 +213,7 @@ async function putGitHubFileWithRetry(
     );
     if (res.ok) return;
 
-    if (res.status === 409 && attempt < 2) {
+    if (res.status === 409 && attempt < 3) {
       const fresh = await getGitHubFile(repo, branch, token, path);
       sha = fresh?.sha;
       continue;
@@ -223,33 +224,42 @@ async function putGitHubFileWithRetry(
   }
 }
 
-async function deleteGitHubFile(
+async function deleteGitHubFileWithRetry(
   repo: string,
   branch: string,
   token: string,
   path: string,
-  sha: string,
-  message: string
+  message: string,
+  initialSha: string
 ): Promise<void> {
-  const res = await fetch(
-    `https://api.github.com/repos/${repo}/contents/${encodeContentsPath(path)}`,
-    {
-      method: 'DELETE',
-      cache: 'no-store',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/vnd.github+json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        message,
-        sha,
-        branch,
-      }),
+  let sha: string | undefined = initialSha;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (!sha) return;
+    const res = await fetch(
+      `https://api.github.com/repos/${repo}/contents/${encodeContentsPath(path)}`,
+      {
+        method: 'DELETE',
+        cache: 'no-store',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message,
+          sha,
+          branch,
+        }),
+      }
+    );
+    if (res.status === 404 || res.ok) return;
+
+    if (res.status === 409 && attempt < 3) {
+      const fresh = await getGitHubFile(repo, branch, token, path);
+      sha = fresh?.sha;
+      continue;
     }
-  );
-  if (res.status === 404) return;
-  if (!res.ok) {
+
     const errText = await res.text();
     throw new Error(`GitHub delete failed (${res.status}): ${errText}`);
   }
@@ -297,6 +307,16 @@ export function sanitizeArchiveFilename(filename: string): string {
   return filename.replace(/[^a-zA-Z0-9._-]/g, '_');
 }
 
+function parseAppsManifest(file: GitHubFileResponse | null): BaldCatApp[] {
+  if (!file?.content) return [];
+  try {
+    const parsed = JSON.parse(base64ToString(file.content));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function publishAppToGitHub(
   cfg: GitHubConfig,
   newApp: BaldCatApp,
@@ -331,19 +351,6 @@ export async function publishAppToGitHub(
     existingBinary?.sha
   );
 
-  const existingManifest = await getGitHubFile(repo, branch, token, 'apps.json');
-  let currentApps: BaldCatApp[] = [];
-  if (existingManifest?.content) {
-    try {
-      const parsed = JSON.parse(base64ToString(existingManifest.content));
-      if (Array.isArray(parsed)) {
-        currentApps = parsed;
-      }
-    } catch {
-      currentApps = [];
-    }
-  }
-
   const publishedEntry: BaldCatApp = {
     ...newApp,
     zipName: safeFilename,
@@ -351,20 +358,31 @@ export async function publishAppToGitHub(
     hasFile: true,
   };
 
-  const nextApps = [
-    publishedEntry,
-    ...currentApps.filter((a) => a.id !== publishedEntry.id && a.zipName !== safeFilename),
-  ];
+  let nextApps: BaldCatApp[] = [publishedEntry];
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const existingManifest = await getGitHubFile(repo, branch, token, 'apps.json');
+    const currentApps = parseAppsManifest(existingManifest);
+    nextApps = [
+      publishedEntry,
+      ...currentApps.filter((a) => a.id !== publishedEntry.id && a.zipName !== safeFilename),
+    ];
 
-  await putGitHubFileWithRetry(
-    repo,
-    branch,
-    token,
-    'apps.json',
-    stringToBase64(JSON.stringify(nextApps, null, 2) + '\n'),
-    `Update apps.json for ${newApp.name}`,
-    existingManifest?.sha
-  );
+    const res = await putGitHubFile(
+      repo,
+      branch,
+      token,
+      'apps.json',
+      stringToBase64(JSON.stringify(nextApps, null, 2) + '\n'),
+      `Update apps.json for ${newApp.name}`,
+      existingManifest?.sha
+    );
+
+    if (res.ok) break;
+    if (res.status === 409 && attempt < 3) continue;
+
+    const errText = await res.text();
+    throw new Error(`GitHub upload failed (${res.status}): ${errText}`);
+  }
 
   const existingRss = await getGitHubFile(repo, branch, token, 'rss.xml');
   await putGitHubFileWithRetry(
@@ -389,30 +407,34 @@ export async function deleteAppFromGitHub(
   const token = cfg.token.trim();
   if (!token || !repo.includes('/')) return null;
 
-  const existingManifest = await getGitHubFile(repo, branch, token, 'apps.json');
-  if (!existingManifest?.content) return null;
+  let nextApps: BaldCatApp[] | null = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const existingManifest = await getGitHubFile(repo, branch, token, 'apps.json');
+    if (!existingManifest?.content) return null;
 
-  let currentApps: BaldCatApp[] = [];
-  try {
-    const parsed = JSON.parse(base64ToString(existingManifest.content));
-    if (Array.isArray(parsed)) currentApps = parsed;
-  } catch {
-    return null;
+    const currentApps = parseAppsManifest(existingManifest);
+    nextApps = currentApps.filter(
+      (a) => a.id !== appToDelete.id && a.zipName !== appToDelete.zipName
+    );
+
+    const res = await putGitHubFile(
+      repo,
+      branch,
+      token,
+      'apps.json',
+      stringToBase64(JSON.stringify(nextApps, null, 2) + '\n'),
+      `Remove ${appToDelete.name} from apps.json`,
+      existingManifest.sha
+    );
+
+    if (res.ok) break;
+    if (res.status === 409 && attempt < 3) continue;
+
+    const errText = await res.text();
+    throw new Error(`GitHub upload failed (${res.status}): ${errText}`);
   }
 
-  const nextApps = currentApps.filter(
-    (a) => a.id !== appToDelete.id && a.zipName !== appToDelete.zipName
-  );
-
-  await putGitHubFileWithRetry(
-    repo,
-    branch,
-    token,
-    'apps.json',
-    stringToBase64(JSON.stringify(nextApps, null, 2) + '\n'),
-    `Remove ${appToDelete.name} from apps.json`,
-    existingManifest.sha
-  );
+  if (!nextApps) return null;
 
   const existingRss = await getGitHubFile(repo, branch, token, 'rss.xml');
   await putGitHubFileWithRetry(
@@ -429,13 +451,13 @@ export async function deleteAppFromGitHub(
     const filePath = appToDelete.downloadUrl.slice(1);
     const binaryMeta = await getGitHubFile(repo, branch, token, filePath);
     if (binaryMeta?.sha) {
-      await deleteGitHubFile(
+      await deleteGitHubFileWithRetry(
         repo,
         branch,
         token,
         filePath,
-        binaryMeta.sha,
-        `Remove ${filePath}`
+        `Remove ${filePath}`,
+        binaryMeta.sha
       );
     }
   }
