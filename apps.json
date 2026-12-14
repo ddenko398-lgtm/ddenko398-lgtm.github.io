@@ -1,5 +1,15 @@
 [
   {
+    "id": "app-1797292649650-x6dl3",
+    "name": "CatUI.exe",
+    "zipName": "CatUI-windows.zip",
+    "description": "Adds a customizable user interface.",
+    "sizeMB": 2.41,
+    "addedDate": "2026-12-14",
+    "downloadUrl": "/downloads/CatUI-windows.zip",
+    "hasFile": true
+  },
+  {
     "id": "app-1797292520400-y7tit",
     "name": "CatMessenger.exe",
     "zipName": "CatMessenger-windows.zip",
