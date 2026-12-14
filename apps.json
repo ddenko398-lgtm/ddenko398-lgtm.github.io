@@ -1,5 +1,15 @@
 [
   {
+    "id": "app-1797292520400-y7tit",
+    "name": "CatMessenger.exe",
+    "zipName": "CatMessenger-windows.zip",
+    "description": "Chat with bald cat.",
+    "sizeMB": 5.76,
+    "addedDate": "2026-12-14",
+    "downloadUrl": "/downloads/CatMessenger-windows.zip",
+    "hasFile": true
+  },
+  {
     "id": "app-1797118943245-q6gmn",
     "name": "CatZip.exe",
     "zipName": "CatZip-windows.zip",
